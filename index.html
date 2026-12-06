@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산상 관측소 · 게임 피드백</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1020; --bg2:#101a30; --card:#131f38; --line:#243556;
+  --text:#e8eef9; --dim:#93a3c2; --teal:#5ad1c8; --gold:#f2c46d; --bad:#e58a8a;
+  --accent:var(--teal);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--text);line-height:1.6;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 78% 8%,#fff7 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 44% 32%,#cfe9ff88 50%,transparent 51%),
+    radial-gradient(1px 1px at 90% 44%,#fff6 50%,transparent 51%),
+    radial-gradient(1px 1px at 25% 62%,#fff6 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 63% 78%,#fff7 50%,transparent 51%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 80px}
+header.site{padding:34px 0 22px;text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.28em;color:var(--teal);text-transform:uppercase}
+h1{font-family:'Gowun Batang',serif;font-size:clamp(28px,6vw,40px);margin:6px 0 8px;letter-spacing:.02em}
+.sub{color:var(--dim);font-size:14px;max-width:520px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:22px 0 20px}
+.chip{background:transparent;border:1px solid var(--line);padding:6px 16px;border-radius:99px;font-size:14px;color:var(--dim);transition:.15s}
+.chip:hover{border-color:var(--teal);color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--teal);color:#06231f;border-color:var(--teal);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.gcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+  border-top:3px solid var(--accent);transition:transform .15s,border-color .15s}
+.gcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+.gcard h3{margin:8px 0 4px;font-size:18px}
+.gcard p{margin:0;color:var(--dim);font-size:14px}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.tag.st{color:var(--accent);border-color:var(--accent)}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--dim);text-align:center;padding:40px 0}
+/* detail */
+.back{background:none;border:none;color:var(--dim);padding:6px 0;font-size:14px}
+.back:hover{color:var(--teal)}
+.ghead{margin:8px 0 22px;padding:22px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent)}
+.ghead h2{font-family:'Gowun Batang',serif;margin:8px 0 6px;font-size:26px}
+.ghead p{margin:0;color:var(--dim)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab{background:none;border:none;padding:10px 16px;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label.f{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
+label.f:first-child{margin-top:0}
+input[type=text],textarea,select{width:100%;background:#0c1427;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:84px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.vote{display:flex;gap:8px}
+.vbtn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0c1427;font-size:15px}
+.vbtn[aria-pressed="true"].up{background:#143a37;border-color:var(--teal);color:var(--teal)}
+.vbtn[aria-pressed="true"].down{background:#3a1c24;border-color:var(--bad);color:var(--bad)}
+.btn{background:var(--teal);color:#06231f;border:none;border-radius:10px;padding:10px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.count{font-size:12px;color:var(--dim);text-align:right;margin-top:4px}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.note.warn{color:var(--gold)}
+.summary{display:flex;align-items:center;gap:12px;margin:22px 0 10px;font-size:14px;color:var(--dim)}
+.bar{flex:1;height:8px;background:#3a1c24;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--teal)}
+.cm{padding:14px 0;border-top:1px solid var(--line)}
+.cm:first-child{border-top:none}
+.cm .top{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim);flex-wrap:wrap}
+.cm .th{font-size:15px}
+.cm .body{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.cm .del{margin-left:auto;background:none;border:none;color:var(--dim);font-size:12px;text-decoration:underline}
+/* stars + seg */
+.stars{display:flex;gap:2px}
+.star{background:none;border:none;font-size:28px;line-height:1;padding:2px;color:#33425f}
+.star.on{color:var(--gold)}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button{padding:8px 2px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:#0c1427;color:var(--dim)}
+.seg button[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);background:#12312f;font-weight:700}
+.preview{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:200px;color:#cfe3ff}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--teal);color:#06231f;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+footer{margin-top:50px;text-align:center;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="eyebrow">Starlodge · Feedback</div>
+    <h1>산상 관측소</h1>
+    <p class="sub">플레이해 주셔서 고맙습니다. 짧은 한마디도, 길고 자세한 이야기도 모두 다음 버전의 길잡이가 됩니다.</p>
+  </header>
+  <main id="app"></main>
+  <footer>© Starlodge · 생숭</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 설정 (여기만 고치면 됩니다) ============ */
+// X(트위터) 아이디 — @ 없이. 비워 두면 'X 열기' 버튼이 숨겨지고 복사만 가능합니다.
+const X_HANDLE = "starlodge_games";
+// 선택: DM 작성 창으로 바로 열고 싶다면 숫자 형태의 X 사용자 ID 입력 (없으면 프로필로 이동)
+const X_USER_ID = "";
+
+// Supabase 프로젝트 설정 (Project Settings → API). anon key는 공개되어도 되는 키입니다.
+const SUPABASE_URL = "https://gdockbnwlwhutbhtadih.supabase.co";      // 예: https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_4FP6mMCXHeoNUd7PChkmZw_Aay_oFH5"; // 예: eyJhbGciOi...
+
+const CATEGORIES = [
+  {id:"all", label:"전체"},
+  {id:"mobile", label:"모바일"},
+  {id:"proto", label:"습작 · 프로토타입"}
+];
+const GAMES = [
+  {id:"light-on-mansion", title:"LIGHT ON Mansion", cat:"mobile", status:"개발 중",
+   tagline:"등불 하나로 밤의 저택을 버티는 서바이벌", platform:"Android (Godot)", accent:"#f2c46d",
+   desc:"어두운 저택에서 등불 하나에 의지해 밤을 버티는 게임입니다. 스테이지 구성, 난이도, 조작감 위주로 의견을 들려주세요."},
+  {id:"dice", title:"D.I.C.E", cat:"proto", status:"기획 · 습작",
+   tagline:"주사위로 싸우는 던전 크롤러", platform:"미정", accent:"#5ad1c8",
+   desc:"주사위를 굴려 전투를 풀어 가는 던전 크롤러 습작입니다. 규칙의 이해하기 쉬움과 재미를 중점으로 봐 주세요."}
+];
+/* ====================================================== */
+
+const $app = document.getElementById("app");
+const el = (t, props={}, ...kids) => {
+  const n = document.createElement(t);
+  for (const [k,v] of Object.entries(props)) {
+    if (k==="class") n.className=v;
+    else if (k==="text") n.textContent=v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2),v);
+    else if (v===true) n.setAttribute(k,"");
+    else if (v!==false && v!=null) n.setAttribute(k,v);
+  }
+  kids.flat().forEach(c => c!=null && n.append(c.nodeType?c:document.createTextNode(c)));
+  return n;
+};
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
+function safeGet(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function safeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- 백엔드: Supabase (익명 읽기·쓰기) ---------- */
+const backendReady = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+// 새 형식 키(sb_publishable_...)는 JWT가 아니므로 Authorization 헤더를 붙이지 않습니다.
+const H = {apikey:SUPABASE_ANON_KEY, "Content-Type":"application/json"};
+if(SUPABASE_ANON_KEY.startsWith("eyJ")) H.Authorization="Bearer "+SUPABASE_ANON_KEY;
+async function apiList(gameId){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/comments?game_id=eq.${encodeURIComponent(gameId)}&select=id,vote,nick,body,created_at&order=created_at.desc&limit=50`,{headers:H});
+  if(!r.ok) throw new Error("list "+r.status);
+  return r.json();
+}
+async function apiAdd(row){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/comments`,{method:"POST",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify(row)});
+  if(!r.ok) throw new Error("add "+r.status);
+}
+
+/* ---------- 라우팅 ---------- */
+let currentCat="all";
+function route(){
+  const h=location.hash.replace("#","");
+  const g=GAMES.find(x=>"g-"+x.id===h);
+  if(typeof unsub==="function"){unsub();unsub=null}
+  g?renderGame(g):renderHome();
+}
+window.addEventListener("hashchange",route);
+
+function renderHome(){
+  $app.replaceChildren();
+  const chips=el("div",{class:"chips",role:"group","aria-label":"분류"},
+    CATEGORIES.map(c=>el("button",{class:"chip","aria-pressed":String(c.id===currentCat),text:c.label,
+      onclick:()=>{currentCat=c.id;renderHome()}})));
+  const list=GAMES.filter(g=>currentCat==="all"||g.cat===currentCat);
+  const grid=el("div",{class:"grid"},list.map(g=>
+    el("button",{class:"gcard",style:`--accent:${g.accent}`,onclick:()=>{location.hash="g-"+g.id}},
+      el("div",{class:"meta"},el("span",{class:"tag st",text:g.status}),el("span",{class:"tag",text:g.platform})),
+      el("h3",{text:g.title}), el("p",{text:g.tagline}))));
+  $app.append(chips, list.length?grid:el("div",{class:"empty",text:"이 분류에는 아직 게임이 없어요."}));
+}
+
+/* ---------- 게임 상세 ---------- */
+let unsub=null; // (호환용)
+function renderGame(g){
+  $app.replaceChildren();
+  $app.style.setProperty("--accent",g.accent);
+  const head=el("div",{class:"ghead"},
+    el("div",{class:"meta"},el("span",{class:"tag st",text:g.status}),el("span",{class:"tag",text:g.platform})),
+    el("h2",{text:g.title}), el("p",{text:g.desc}));
+  const tabQuick=el("button",{class:"tab",role:"tab","aria-selected":"true",text:"한줄 코멘트"});
+  const tabDetail=el("button",{class:"tab",role:"tab","aria-selected":"false",text:"자세한 피드백 (X DM)"});
+  const panel=el("div");
+  const show=which=>{
+    tabQuick.setAttribute("aria-selected",String(which==="q"));
+    tabDetail.setAttribute("aria-selected",String(which==="d"));
+    if(typeof unsub==="function"){unsub();unsub=null}
+    panel.replaceChildren(which==="q"?quickPanel(g):detailPanel(g));
+  };
+  tabQuick.onclick=()=>show("q"); tabDetail.onclick=()=>show("d");
+  $app.append(el("button",{class:"back",onclick:()=>{location.hash=""},text:"← 목록으로"}),
+    head, el("div",{class:"tabs",role:"tablist"},tabQuick,tabDetail), panel);
+  show("q");
+  window.scrollTo(0,0);
+}
+
+/* ---------- 한줄 코멘트 (스팀 리뷰 스타일) ---------- */
+function quickPanel(g){
+  let vote=null;
+  const wrap=el("div");
+  const nick=el("input",{type:"text",maxlength:"16",placeholder:"닉네임 (비워 두면 익명)",value:safeGet("nick")});
+  const txt=el("textarea",{maxlength:"200",placeholder:"플레이하며 느낀 점을 짧게 남겨 주세요 (200자)"});
+  const trap=el("input",{type:"text",tabindex:"-1",autocomplete:"off","aria-hidden":"true",style:"position:absolute;left:-9999px;height:0;opacity:0"});
+  const cnt=el("div",{class:"count",text:"0 / 200"});
+  txt.addEventListener("input",()=>{cnt.textContent=txt.value.length+" / 200";sync()});
+  const up=el("button",{class:"vbtn up","aria-pressed":"false",text:"👍 재미있어요",onclick:()=>{vote="up";mark()}});
+  const down=el("button",{class:"vbtn down","aria-pressed":"false",text:"👎 아쉬워요",onclick:()=>{vote="down";mark()}});
+  const submit=el("button",{class:"btn",text:"코멘트 남기기",disabled:true});
+  const status=el("p",{class:"note"});
+  function mark(){up.setAttribute("aria-pressed",String(vote==="up"));down.setAttribute("aria-pressed",String(vote==="down"));sync()}
+  function sync(){submit.disabled=!(backendReady&&vote&&txt.value.trim().length>0)}
+  const form=el("div",{class:"panel"},
+    el("label",{class:"f",text:"이 게임, 어땠나요?"}), el("div",{class:"vote"},up,down),
+    el("label",{class:"f",text:"한줄 코멘트"}), txt, cnt,
+    el("label",{class:"f",text:"닉네임"}), nick, trap,
+    el("div",{class:"btns"},submit), status);
+  const sum=el("div",{class:"summary"});
+  const list=el("div",{class:"panel",style:"margin-top:10px"});
+  wrap.append(form,sum,list);
+  if(!backendReady){status.className="note warn";status.textContent="코멘트 서버가 아직 연결되지 않았어요. (SUPABASE_URL / SUPABASE_ANON_KEY 설정 필요)"}
+
+  function draw(items){
+    const ups=items.filter(i=>i.vote==="up").length, n=items.length;
+    sum.replaceChildren(el("span",{text:n?`최근 ${n}개 · 👍 ${Math.round(ups/n*100)}%`:"아직 코멘트가 없어요"}),
+      n?el("div",{class:"bar"},el("i",{style:`width:${ups/n*100}%`})):"");
+    list.replaceChildren();
+    if(!n){list.append(el("div",{class:"empty",text:"첫 코멘트를 남겨 보세요."}));return}
+    items.forEach(d=>list.append(el("div",{class:"cm"},
+      el("div",{class:"top"},el("span",{class:"th",text:d.vote==="up"?"👍":"👎"}),
+        el("strong",{text:String(d.nick||"익명")}),
+        el("span",{text:new Date(d.created_at).toLocaleDateString("ko-KR")})),
+      el("p",{class:"body",text:String(d.body||"")}))));
+  }
+  async function load(){
+    if(!backendReady){draw([]);return}
+    try{draw(await apiList(g.id))}
+    catch(e){list.replaceChildren(el("div",{class:"empty",text:"코멘트를 불러오지 못했어요."}))}
+  }
+  submit.onclick=async()=>{
+    if(trap.value) return;                       // 봇 차단용 함정 칸
+    const last=Number(safeGet("lastPost")||0);
+    if(Date.now()-last<30000){status.className="note warn";status.textContent="잠시 후에 다시 남겨 주세요 (30초 간격).";return}
+    submit.disabled=true; safeSet("nick",nick.value.trim());
+    try{
+      await apiAdd({game_id:g.id,vote,nick:nick.value.trim().slice(0,16)||"익명",body:txt.value.trim().slice(0,200)});
+      safeSet("lastPost",String(Date.now()));
+      txt.value="";cnt.textContent="0 / 200";status.className="note";status.textContent="남겨 주셔서 고맙습니다!";
+      toast("코멘트가 등록됐어요"); await load();
+    }catch(e){status.className="note warn";status.textContent="등록하지 못했어요. 잠시 후 다시 시도해 주세요."}
+    sync();
+  };
+  load();
+  return wrap;
+}
+
+/* ---------- 자세한 피드백 → X DM ---------- */
+function detailPanel(g){
+  const S={fun:0,ctrl:0,diff:0};
+  const diffLabels=["너무 쉬움","쉬운 편","적당함","어려운 편","너무 어려움"];
+  const stars=key=>{
+    const box=el("div",{class:"stars",role:"radiogroup"});
+    const paint=()=>[...box.children].forEach((b,i)=>b.classList.toggle("on",i<S[key]));
+    for(let i=1;i<=5;i++) box.append(el("button",{class:"star",type:"button","aria-label":i+"점",text:"★",
+      onclick:()=>{S[key]=S[key]===i?0:i;paint();build()}}));
+    return box;
+  };
+  const seg=el("div",{class:"seg"},diffLabels.map((l,i)=>el("button",{type:"button","aria-pressed":"false",text:l,
+    onclick:()=>{S.diff=S.diff===i+1?0:i+1;[...seg.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(S.diff===j+1)));build()}})));
+  const mk=(ph,rows)=>{const t=el("textarea",{placeholder:ph,rows:rows||3});t.addEventListener("input",build);return t};
+  const inp=ph=>{const t=el("input",{type:"text",placeholder:ph});t.addEventListener("input",build);return t};
+  const bugs=mk("버그가 있었다면 언제, 어떤 상황에서 생겼는지 적어 주세요 (없으면 비워 두세요)");
+  const device=inp("기기 (예: Galaxy S23)"), os=inp("OS / 게임 버전 (예: Android 14 / v0.3)");
+  const play=el("select",{},["선택 안 함","10분 미만","10~30분","30분~1시간","1시간 이상"].map(x=>el("option",{value:x==="선택 안 함"?"":x,text:x})));
+  play.addEventListener("change",build);
+  const good=mk("특히 좋았던 점",3), imp=mk("개선했으면 하는 점이나 아이디어",4), who=inp("보내시는 분 (선택)");
+  const out=el("textarea",{class:"preview",readonly:true,"aria-label":"전송될 내용 미리보기"});
+
+  function build(){
+    const s=n=>n?"★".repeat(n)+"☆".repeat(5-n)+` (${n}/5)`:"-";
+    const v=t=>t.value.trim()||"-";
+    out.value=[
+      `[${g.title} 피드백]`,
+      `보낸 사람: ${who.value.trim()||"익명"}`,
+      ``,
+      `■ 재미 · 전체 만족도: ${s(S.fun)}`,
+      `■ 난이도: ${S.diff?diffLabels[S.diff-1]:"-"}`,
+      `■ 조작감: ${s(S.ctrl)}`,
+      `■ 플레이 시간: ${play.value||"-"}`,
+      ``,
+      `■ 좋았던 점`, v(good),
+      ``,
+      `■ 버그`, v(bugs),
+      `■ 기기: ${v(device)} / ${v(os)}`,
+      ``,
+      `■ 자유 의견 · 개선 제안`, v(imp)
+    ].join("\n");
+  }
+  async function copy(){
+    try{await navigator.clipboard.writeText(out.value);toast("복사했어요. DM에 붙여넣기 하세요")}
+    catch(e){out.focus();out.select();try{document.execCommand("copy");toast("복사했어요")}catch(_){toast("직접 선택해서 복사해 주세요")}}
+  }
+  const hasX=!!X_HANDLE;
+  const xUrl=X_USER_ID?`https://x.com/messages/compose?recipient_id=${encodeURIComponent(X_USER_ID)}`:`https://x.com/${encodeURIComponent(X_HANDLE)}`;
+  const ready=el("div",{class:"btns"},
+    el("button",{class:"btn",type:"button",text:"내용 복사",onclick:copy}),
+    hasX?el("a",{class:"btn ghost",href:xUrl,target:"_blank",rel:"noopener noreferrer",style:"text-decoration:none",text:"X에서 DM 열기 ↗"}):"");
+  const node=el("div",{class:"panel"},
+    el("p",{class:"note",style:"margin:0 0 6px",text:"항목은 모두 선택 사항이에요. 아는 만큼만 적어 주세요."}),
+    el("div",{class:"row"},
+      el("div",{},el("label",{class:"f",text:"재미 · 전체 만족도"}),stars("fun")),
+      el("div",{},el("label",{class:"f",text:"조작감"}),stars("ctrl"))),
+    el("label",{class:"f",text:"난이도"}), seg,
+    el("label",{class:"f",text:"플레이 시간"}), play,
+    el("label",{class:"f",text:"좋았던 점"}), good,
+    el("label",{class:"f",text:"버그"}), bugs,
+    el("div",{class:"row"},el("div",{},el("label",{class:"f",text:"기기"}),device),el("div",{},el("label",{class:"f",text:"OS / 버전"}),os)),
+    el("label",{class:"f",text:"자유 의견 · 개선 제안"}), imp,
+    el("label",{class:"f",text:"보내시는 분"}), who,
+    el("label",{class:"f",text:"전송될 내용 (미리보기)"}), out, ready,
+    el("p",{class:"note",text:hasX?"‘내용 복사’ 후 X 대화창에 붙여넣어 보내 주세요.":"‘내용 복사’ 후 X DM으로 보내 주세요."}));
+  build();
+  return node;
+}
+route();
+</script>
+</body>
+</html>
