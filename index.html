@@ -226,7 +226,7 @@ function gearPath(cx,cy,r,teeth){
 }
 function sceneSVG(theme){
   const id="g"+(++uid);
-  const stars=[[20,14],[70,26],[118,10],[176,22],[236,12],[276,30],[48,48],[210,40]]
+  const stars=[[22,40],[64,28],[118,52],[170,34],[232,26],[290,48],[352,30],[410,44],[468,26],[520,50],[570,34],[96,70],[250,64],[330,60],[440,66],[548,72]]
     .map(([x,y],i)=>`<circle class="s-star" style="animation-delay:${(i*.37).toFixed(2)}s" cx="${x}" cy="${y}" r="1.2" fill="#dfeaff"/>`).join("");
   let body="";
   if(theme==="lantern"){
@@ -248,10 +248,11 @@ function sceneSVG(theme){
     body=`<path class="gear" d="${gearPath(88,78,30,10)}"/>
     <path class="gear r" d="${gearPath(142,50,20,8)}"/>
     <path class="gear" style="animation-duration:24s" d="${gearPath(212,82,36,12)}"/>
-    <path d="M0 114H300" stroke="#d9803f" stroke-opacity=".4" stroke-width="2"/>
+    
     <g><circle class="puff" cx="256" cy="62" r="7"/><circle class="puff" style="animation-delay:1.5s" cx="262" cy="60" r="6"/><circle class="puff" style="animation-delay:3s" cx="252" cy="64" r="8"/></g>`;
   }
-  return `<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}${body}</svg>`;
+  const ground=theme==="gears"?`<path d="M0 114H600" stroke="#d9803f" stroke-opacity=".4" stroke-width="2"/>`:"";
+  return `<svg viewBox="0 20 600 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${stars}${ground}<g transform="translate(150 ${theme==="lantern"?10:0})">${body}</g></svg>`;
 }
 function scene(g){
   const d=el("div",{class:"scene"}); d.innerHTML=sceneSVG(g.theme); return d;
