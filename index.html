@@ -162,7 +162,7 @@ async function apiList(gameId){
 }
 async function apiAdd(row){
   const r=await fetch(`${SUPABASE_URL}/rest/v1/comments`,{method:"POST",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify(row)});
-  if(!r.ok) throw new Error("add "+r.status);
+  if(!r.ok){let m="";try{m=await r.text()}catch(_){}throw new Error("HTTP "+r.status+" "+m.slice(0,300));}
 }
 
 /* ---------- 라우팅 ---------- */
@@ -264,7 +264,7 @@ function quickPanel(g){
       safeSet("lastPost",String(Date.now()));
       txt.value="";cnt.textContent="0 / 200";status.className="note";status.textContent="남겨 주셔서 고맙습니다!";
       toast("코멘트가 등록됐어요"); await load();
-    }catch(e){status.className="note warn";status.textContent="등록하지 못했어요. 잠시 후 다시 시도해 주세요."}
+    }catch(e){status.className="note warn";status.textContent="등록하지 못했어요. ("+(e&&e.message?e.message:e)+")"}
     sync();
   };
   load();
